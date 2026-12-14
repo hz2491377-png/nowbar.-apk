@@ -44,10 +44,12 @@ jobs:
           cd "$WORKDIR"
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --console=plain || true
           else
-            gradle assembleDebug
+            gradle assembleDebug --console=plain || true
           fi
+          ./gradlew assembleDebug --info --console=plain 2>&1 | grep -E "e: |Compilation error|Cannot infer|Specify it explicitly" -C 2 | tail -n 40
+          exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
